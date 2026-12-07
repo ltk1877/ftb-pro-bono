@@ -1,0 +1,6 @@
+__pycache__/
+# built pages and reports
+output/
+# staff feedback holds names and free-text notes
+feedback/*
+!feedback/.gitkeep

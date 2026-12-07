@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Insecurity Forecast Map</title>
+<style>
+:root {
+  --bg: #eef2f5; --surface: #ffffff; --fg: #16212b; --muted: #5c6b79; --line: #d5dde4;
+  --accent: #0f6b77; --accent-fg: #ffffff; --water: #dde9f0; --halo: #ffffff; --nodata: #c3ccd3;
+  --up: #b3361f; --down: #1f7a4d; --fb: #7a3fa0;
+  --r1: #fff1c7; --r2: #fdc77a; --r3: #f58f4a; --r4: #d9552b; --r5: #8f2a1f;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f161c; --surface: #17212a; --fg: #e6edf2; --muted: #93a3b1; --line: #2a3945;
+    --accent: #4fc0cf; --accent-fg: #07262b; --water: #101d27; --halo: #17212a; --nodata: #44525e;
+    --up: #ff8a73; --down: #6fd19b; --fb: #d3a6f0;
+    --r1: #2d3a47; --r2: #5b4538; --r3: #96532f; --r4: #d6692b; --r5: #ffa25a; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; padding: 20px 16px 40px; line-height: 1.45; }
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-size: 1.5rem; line-height: 1.2; margin: 0; }
+h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.sub { color: var(--muted); margin: 4px 0 0; font-size: .9rem; }
+a { color: var(--accent); font-weight: 600; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; min-width: 0; }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 16px; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > label, .lab { font-size: .75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+select, input[type=number], input[type=text], textarea { font: inherit; padding: 7px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--fg); min-width: 0; width: 100%; }
+textarea { resize: vertical; min-height: 64px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 4px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg); cursor: pointer; }
+button.ghost { background: transparent; color: var(--accent); }
+button.link { padding: 0; border: 0; background: transparent; color: var(--muted); font-weight: 400; text-decoration: underline; }
+.seg { display: flex; }
+.seg label { flex: 1; position: relative; }
+.seg input { position: absolute; opacity: 0; }
+.seg span { display: block; text-align: center; padding: 7px 8px; border: 1px solid var(--line); cursor: pointer; font-weight: 500; white-space: nowrap; }
+.seg label + label span { border-left: 0; }
+.seg label:first-child span { border-radius: 4px 0 0 4px; }
+.seg label:last-child span { border-radius: 0 4px 4px 0; }
+.seg input:checked + span { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.seg input:focus-visible + span, :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.yearline { display: flex; align-items: baseline; gap: 10px; }
+.yearnum { font-family: var(--font-num); font-size: 1.1rem; }
+.pill { font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.fc { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+.right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.mapbox { position: relative; }
+svg { display: block; width: 100%; height: auto; }
+.u { stroke: var(--surface); stroke-width: .5; vector-effect: non-scaling-stroke; cursor: pointer; }
+.u:hover { stroke: var(--fg); stroke-width: 1.5; }
+.u.sel { stroke: var(--fg); stroke-width: 2.5; }
+.u.dim { opacity: .22; }
+.cty { fill: none; stroke: var(--fg); stroke-width: 1.2; vector-effect: non-scaling-stroke; opacity: .55; pointer-events: none; }
+.lbl { fill: var(--fg); stroke: var(--halo); stroke-width: 3px; paint-order: stroke; pointer-events: none; text-anchor: middle; font-weight: 600; }
+.tip { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); font-size: .78rem; padding: 6px 8px; border-radius: 4px; white-space: nowrap; transform: translate(-50%, -120%); z-index: 2; }
+.legend { display: flex; gap: 6px 14px; margin-top: 10px; font-size: .78rem; color: var(--muted); flex-wrap: wrap; align-items: center; }
+.sw { display: inline-block; width: 14px; height: 10px; margin-right: 5px; border: 1px solid var(--line); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.kpi { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kpi .v { font-family: var(--font-num); font-size: 1.35rem; }
+.kpi .l, .kpi .d { font-size: .8rem; color: var(--muted); }
+.mut { color: var(--muted); font-weight: 400; }
+.up { color: var(--up); font-weight: 600; } .down { color: var(--down); font-weight: 600; }
+.chart text { fill: var(--muted); font-size: 10px; font-family: var(--font-num); }
+.chart .grid { stroke: var(--line); }
+.chart .act { stroke: var(--fg); fill: none; stroke-width: 2; }
+.chart .fcl { stroke: var(--accent); fill: none; stroke-width: 2; stroke-dasharray: 5 4; }
+.chart .cur { fill: var(--surface); stroke: var(--fg); stroke-width: 2; }
+.chart .fbm { fill: var(--fb); stroke: var(--surface); stroke-width: 1.5; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--line); }
+td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n { font-family: var(--font-num); white-space: nowrap; }
+#rows tr { cursor: pointer; }
+#rows tr:hover, #rows tr.sel { background: var(--bg); }
+.fbgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 20px; }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: start; }
+.wide { grid-column: 1 / -1; }
+.preview { background: var(--bg); border-radius: 4px; padding: 8px 10px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.toast { font-size: .85rem; color: var(--down); font-weight: 600; }
+.toast.err { color: var(--up); }
+.foot { font-size: .8rem; color: var(--muted); margin: 8px 0 0; }
+[hidden] { display: none !important; }
+@media (max-width: 860px) { .main, .fbgrid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .form { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 id="title"></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <a id="reportlink" href="/report" target="_blank" rel="noopener" hidden>Accuracy report &rarr;</a>
+  </div>
+
+  <div class="panel controls">
+    <div class="field"><span class="lab">View by</span>
+      <div class="seg" role="radiogroup" aria-label="View by">
+        <label><input type="radio" name="level" value="tract"><span>Census tract</span></label>
+        <label><input type="radio" name="level" value="county"><span>County</span></label>
+      </div></div>
+    <div class="field"><label for="county">Zoom to county</label><select id="county"></select></div>
+    <div class="field"><label for="metric">Measure</label>
+      <select id="metric">
+        <option value="rate">Food insecurity rate</option>
+        <option value="ppl">People experiencing food insecurity</option>
+      </select></div>
+    <div class="field"><label for="year">Year</label>
+      <input id="year" type="range">
+      <div class="yearline"><span class="yearnum" id="ylabel"></span><span class="pill" id="ypill"></span></div></div>
+  </div>
+
+  <div class="main">
+    <div class="panel">
+      <h2>Map</h2>
+      <div class="mapbox" id="mapbox">
+        <svg id="map" role="img" aria-label="Map shaded by food insecurity">
+          <rect id="bg" fill="var(--water)"></rect><g id="units"></g><g id="ctys"></g><g id="lbls"></g>
+        </svg>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="right">
+      <div class="panel"><h2 id="kpihead"></h2><div class="kpis" id="kpis"></div></div>
+      <div class="panel">
+        <h2 id="charthead"></h2>
+        <svg class="chart" id="chart" viewBox="0 0 380 190" role="img" aria-label="Published and forecast values for the selected area"></svg>
+        <div class="legend"><span>Solid: published (Map the Meal Gap)</span><span>Dashed: model forecast</span><span id="fblegend"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 id="tablehead"></h2>
+    <div class="tablewrap"><table><thead><tr id="thead"></tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="foot">Click a row or an area on the map to see its trend and give feedback on it.</p>
+  </div>
+
+  <div class="panel">
+    <h2>How accurate was the forecast?</h2>
+    <div class="fbgrid">
+      <form class="form" id="fbform">
+        <div class="field wide"><label for="fb-area" id="fb-arealabel"></label><select id="fb-area"></select></div>
+        <div class="field"><label for="fb-year">Forecast year</label><select id="fb-year"></select></div>
+        <div class="field"><label for="fb-dir">Reality was</label>
+          <select id="fb-dir"><option value="1">Higher than forecast</option><option value="-1">Lower than forecast</option><option value="0">About right</option></select></div>
+        <div class="field" id="fb-pctfield"><label for="fb-pct">By about (%)</label><input id="fb-pct" type="number" min="0.1" max="100" step="0.1"></div>
+        <div class="field"><label for="fb-conf">How sure are you?</label><select id="fb-conf"></select></div>
+        <div class="wide preview" id="fb-preview" aria-live="polite"></div>
+        <div class="field wide"><label for="fb-basis">What is this based on?</label><select id="fb-basis"></select></div>
+        <div class="field wide"><label for="fb-note">Note (optional)</label><textarea id="fb-note" maxlength="1000" placeholder="What did you see that the model missed? No client names or personal details."></textarea></div>
+        <div class="field wide"><label for="fb-by">Your name</label><input id="fb-by" type="text" maxlength="80"></div>
+        <div class="wide row"><button type="submit" id="fb-submit">Save feedback</button><span class="toast" id="toast" role="status"></span></div>
+      </form>
+      <div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Area</th><th>Year</th><th>Forecast</th><th>Reported</th><th>Sure</th><th>By</th><th></th></tr></thead>
+          <tbody id="fblog"></tbody>
+        </table></div>
+        <p class="foot" id="savednote"></p>
+        <button type="button" class="ghost" id="download" hidden>Download feedback file</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot" id="source"></p>
+</div>
+
+<script>
+/*__GEO__*/
+/*__DATA__*/
+(function () {
+  var NS = 'http://www.w3.org/2000/svg', LSKEY = 'ftb-feedback-unsent', years = DATA.years, N = years.length;
+  var FF = years.indexOf(DATA.firstForecast), LASTA = FF - 1;   // index of first forecast and last published year
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var params = new URLSearchParams(location.search);
+  var state = { level: params.get('view') === 'county' ? 'county' : 'tract', metric: 'rate', y: N - 1, county: -1, sel: {} };
+
+  var UNITS = {
+    tract: GEO.tracts.map(function (t) { return { id: t.g, c: t.c, d: t.d, x: t.x, y: t.y, short: t.t, name: 'Tract ' + t.t + ' (' + GEO.counties[t.c].n + ')', v: DATA.areas.tract[t.g] }; }).filter(function (u) { return u.v; }),
+    county: GEO.counties.map(function (c, i) { return { id: c.f, c: i, d: c.d, short: c.n, name: c.n + ' County', v: DATA.areas.county[c.f] }; }).filter(function (u) { return u.v; })
+  };
+  var U, paths;
+
+  var val = function (u, i, m) { return u.v[m || state.metric][i]; };
+  var fmt = function (v, m) { if (v == null) return 'no estimate'; return (m || state.metric) === 'rate' ? (v * 100).toFixed(1) + '%' : Math.round(v).toLocaleString('en-US'); };
+  var inView = function (u) { return state.county < 0 || u.c === state.county; };
+  var selected = function () { return U[state.sel[state.level]]; };
+  // rates change in percentage points, head counts in percent
+  function change(a, b, m) {
+    if (a == null || b == null || (m !== 'rate' && !b)) return '<span class="mut">n/a</span>';
+    var d = m === 'rate' ? (a - b) * 100 : (a - b) / b * 100, txt = Math.abs(d).toFixed(1);
+    if (+txt === 0) return '<span class="mut">no change</span>';
+    return '<span class="' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '+' : '&minus;') + txt + (m === 'rate' ? ' pts' : '%') + '</span>';
+  }
+
+  // colour breaks: quintiles over all areas and years, so colours are comparable between years
+  var breaksCache = {};
+  function breaks() {
+    var key = state.level + state.metric;
+    if (!breaksCache[key]) {
+      var all = [];
+      U.forEach(function (u) { u.v[state.metric].forEach(function (v) { if (v != null) all.push(v); }); });
+      all.sort(function (a, b) { return a - b; });
+      breaksCache[key] = [0.2, 0.4, 0.6, 0.8].map(function (q) { return all[Math.floor(all.length * q)]; });
+    }
+    return breaksCache[key];
+  }
+  var colour = function (v) { return v == null ? 'var(--nodata)' : 'var(--r' + (1 + breaks().filter(function (b) { return v >= b; }).length) + ')'; };
+
+  // ---------- map ----------
+  var svg = $('map'), ASPECT = GEO.w / GEO.h;
+  GEO.counties.forEach(function (c) { var p = document.createElementNS(NS, 'path'); p.setAttribute('d', c.d); p.setAttribute('class', 'cty'); $('ctys').appendChild(p); });
+  function buildMap() {
+    U = UNITS[state.level];
+    $('units').innerHTML = '';
+    paths = U.map(function (u, k) {
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', u.d); p.setAttribute('fill-rule', 'evenodd'); p.setAttribute('data-k', k);
+      if (state.level === 'county') { p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button'); p.setAttribute('aria-label', u.name); }
+      $('units').appendChild(p);
+      return p;
+    });
+    if (state.sel[state.level] == null) state.sel[state.level] = worstIn(state.county);
+  }
+  function worstIn(ci) {
+    var best = 0, bv = -1;
+    U.forEach(function (u, k) { var v = val(u, state.y, 'rate'); if ((ci < 0 || u.c === ci) && v != null && v > bv) { bv = v; best = k; } });
+    return best;
+  }
+  function setView() {
+    var bb = state.county < 0 ? [0, 0, GEO.w, GEO.h] : GEO.counties[state.county].bb;
+    var w = bb[2] - bb[0], h = bb[3] - bb[1], pad = Math.max(w, h) * 0.06;
+    w += 2 * pad; h += 2 * pad;
+    if (w / h < ASPECT) w = h * ASPECT; else h = w / ASPECT;
+    var x0 = (bb[0] + bb[2]) / 2 - w / 2, y0 = (bb[1] + bb[3]) / 2 - h / 2;
+    svg.setAttribute('viewBox', x0 + ' ' + y0 + ' ' + w + ' ' + h);
+    var r = $('bg'); r.setAttribute('x', x0 - 5); r.setAttribute('y', y0 - 5); r.setAttribute('width', w + 10); r.setAttribute('height', h + 10);
+    $('lbls').innerHTML = '';
+    GEO.counties.forEach(function (c, ci) {
+      if (state.county >= 0 && ci !== state.county) return;
+      var t = document.createElementNS(NS, 'text'); t.setAttribute('class', 'lbl'); t.setAttribute('font-size', w / 55 * (state.county < 0 ? 1 : 1.3));
+      t.setAttribute('x', (c.bb[0] + c.bb[2]) / 2); t.setAttribute('y', state.county < 0 ? (c.bb[1] + c.bb[3]) / 2 : c.bb[1] + (c.bb[3] - c.bb[1]) * 0.05);
+      t.textContent = c.n; $('lbls').appendChild(t);
+    });
+  }
+  function select(k) { state.sel[state.level] = k; syncForm(); render(); }
+  $('units').addEventListener('click', function (e) { var k = e.target.getAttribute('data-k'); if (k != null) select(+k); });
+  $('units').addEventListener('keydown', function (e) { var k = e.target.getAttribute('data-k'); if (k != null && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(+k); } });
+  $('units').addEventListener('mousemove', function (e) {
+    var k = e.target.getAttribute('data-k'); if (k == null) return;
+    var u = U[+k], t = $('tip'), box = $('mapbox').getBoundingClientRect();
+    t.hidden = false; t.textContent = u.name + ', ' + years[state.y] + ': ' + fmt(val(u, state.y));
+    t.style.left = (e.clientX - box.left) + 'px'; t.style.top = (e.clientY - box.top) + 'px';
+  });
+  $('units').addEventListener('mouseleave', function () { $('tip').hidden = true; });
+
+  // ---------- render ----------
+  function render() {
+    var y = state.y, m = state.metric, isF = y >= FF, ref = isF ? LASTA : y - 1, level = state.level;
+    $('title').textContent = (isF ? 'Forecast' : 'Published') + ' Food Insecurity by ' + (level === 'tract' ? 'Census Tract' : 'County') + ', ' + years[y];
+    $('ylabel').textContent = years[y];
+    $('ypill').textContent = isF ? 'Model forecast' : 'Published'; $('ypill').className = 'pill' + (isF ? ' fc' : '');
+    U.forEach(function (u, k) {
+      paths[k].style.fill = colour(val(u, y));
+      paths[k].setAttribute('class', 'u' + (k === state.sel[level] ? ' sel' : '') + (inView(u) ? '' : ' dim'));
+    });
+    $('units').appendChild(paths[state.sel[level]]);   // draw the selected outline on top
+
+    var br = breaks(), labels = ['under ' + fmt(br[0])];
+    for (var i = 0; i < 3; i++) labels.push(fmt(br[i]) + ' to ' + fmt(br[i + 1]));
+    labels.push(fmt(br[3]) + ' and up');
+    $('legend').innerHTML = labels.map(function (l, i) { return '<span><span class="sw" style="background:var(--r' + (i + 1) + ')"></span>' + l + '</span>'; }).join('') +
+      (level === 'tract' ? '<span><span class="sw" style="background:var(--nodata)"></span>no estimate</span>' : '');
+
+    // totals come from the model's own county and service-area rows, not from adding up the map
+    var total = DATA.areas.county[state.county < 0 ? 'ALL' : GEO.counties[state.county].f];
+    $('kpihead').textContent = (state.county < 0 ? 'FTB service area' : GEO.counties[state.county].n + ' County') + ', ' + years[y];
+    var kpi = function (label, value, detail) { return '<div class="kpi"><span class="l">' + label + '</span><span class="v">' + value + '</span><span class="d">' + detail + '</span></div>'; };
+    var vs = ref >= 0 ? ' vs. ' + years[ref] : '';
+    var top = U[worstIn(state.county)];
+    $('kpis').innerHTML =
+      kpi('People experiencing food insecurity', fmt(total.ppl[y], 'ppl'), ref >= 0 ? change(total.ppl[y], total.ppl[ref], 'ppl') + vs : '') +
+      kpi('Food insecurity rate', fmt(total.rate[y], 'rate'), ref >= 0 ? change(total.rate[y], total.rate[ref], 'rate') + vs : '') +
+      kpi('Highest rate ' + (level === 'tract' ? 'tract' : 'county'), esc(top.short), fmt(val(top, y, 'rate'), 'rate') + (level === 'tract' ? ' in ' + GEO.counties[top.c].n : ''));
+
+    drawChart(selected());
+
+    var rows = U.filter(function (u) { return inView(u) && val(u, y) != null; }).sort(function (a, b) { return val(b, y) - val(a, y); }).slice(0, level === 'tract' ? 15 : 10);
+    $('tablehead').textContent = 'Highest ' + (m === 'rate' ? 'rates' : 'head counts') + ', ' + (level === 'tract' ? 'census tracts' : 'counties') + (state.county < 0 ? '' : ' in ' + GEO.counties[state.county].n) + ', ' + years[y];
+    var showRef = ref >= 0;
+    $('thead').innerHTML = '<th>Area</th>' + (showRef ? '<th>' + years[ref] + (ref < FF ? ' published' : ' forecast') + '</th>' : '') + '<th>' + years[y] + (isF ? ' forecast' : ' published') + '</th>' + (showRef ? '<th>Change</th>' : '');
+    $('rows').innerHTML = rows.map(function (u) {
+      var k = U.indexOf(u);
+      return '<tr data-k="' + k + '"' + (k === state.sel[level] ? ' class="sel"' : '') + '><td>' + esc(u.name) + '</td>' + (showRef ? '<td class="n">' + fmt(val(u, ref)) + '</td>' : '') + '<td class="n">' + fmt(val(u, y)) + '</td>' + (showRef ? '<td class="n">' + change(val(u, y), val(u, ref), m) + '</td>' : '') + '</tr>';
+    }).join('');
+  }
+  $('rows').addEventListener('click', function (e) { var tr = e.target.closest('tr'); if (tr) select(+tr.getAttribute('data-k')); });
+
+  function drawChart(u) {
+    var m = state.metric, W = 380, H = 190, L = 48, R = 18, T = 12, B = 26;
+    var marks = active().filter(function (f) { return f.geo_level === state.level && f.geo_id === u.id && years.indexOf(+f.forecast_year) >= 0; }).map(function (f) {
+      var i = years.indexOf(+f.forecast_year), base = val(u, i);
+      return base == null ? null : { i: i, v: base * (1 + f.pct_diff / 100) };
+    }).filter(Boolean);
+    $('charthead').textContent = u.name + ': ' + (m === 'rate' ? 'food insecurity rate' : 'people food insecure');
+    $('fblegend').innerHTML = marks.length ? '<span style="color:var(--fb)">&#9670;</span> Reported by staff' : '';
+    var vals = u.v[m].filter(function (v) { return v != null; }).concat(marks.map(function (k) { return k.v; }));
+    if (!vals.length) { $('chart').innerHTML = '<text x="190" y="95" text-anchor="middle">No estimate for this area</text>'; return; }
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = (hi - lo) * 0.15 || hi * 0.1 || 1;
+    lo = Math.max(0, lo - pad); hi += pad;
+    var x = function (i) { return L + i * (W - L - R) / (N - 1); }, y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); }, g = '';
+    for (var j = 0; j < 4; j++) { var t = lo + (hi - lo) * j / 3; g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text x="' + (L - 6) + '" y="' + (y(t) + 3) + '" text-anchor="end">' + fmt(t) + '</text>'; }
+    years.forEach(function (yr, i) { g += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + yr + '</text>'; });
+    var line = function (from, to, cls) {
+      var pts = []; for (var i = from; i <= to; i++) if (u.v[m][i] != null) pts.push(x(i) + ',' + y(u.v[m][i]));
+      return '<polyline class="' + cls + '" points="' + pts.join(' ') + '"/>';
+    };
+    g += line(0, LASTA, 'act') + line(LASTA, N - 1, 'fcl');
+    for (var d = 0; d <= LASTA; d++) if (u.v[m][d] != null) g += '<circle cx="' + x(d) + '" cy="' + y(u.v[m][d]) + '" r="2.5" fill="var(--fg)"/>';
+    marks.forEach(function (k) { var cx = x(k.i), cy = y(k.v); g += '<path class="fbm" d="M' + cx + ',' + (cy - 5) + 'l5,5l-5,5l-5,-5z"/>'; });
+    if (val(u, state.y) != null) g += '<circle class="cur" cx="' + x(state.y) + '" cy="' + y(val(u, state.y)) + '" r="4.5"/>';
+    $('chart').innerHTML = g;
+  }
+
+  // ---------- feedback ----------
+  // served by serve.py: saved to feedback/feedback.csv. Opened as a file: kept in this browser until downloaded.
+  var unsent = [];
+  try { unsent = JSON.parse(localStorage.getItem(LSKEY)) || []; } catch (e) {}
+  var saved = DATA.feedback;
+  function allFeedback() {
+    var have = {}; saved.forEach(function (f) { have[f.feedback_id] = 1; });
+    return saved.concat(unsent.filter(function (f) { return !have[f.feedback_id]; }));
+  }
+  function active() { return allFeedback().filter(function (f) { return f.status !== 'Withdrawn'; }); }
+  function keep() { try { localStorage.setItem(LSKEY, JSON.stringify(unsent)); return true; } catch (e) { return false; } }
+  function toast(text, bad) { $('toast').textContent = text; $('toast').className = 'toast' + (bad ? ' err' : ''); }
+
+  function renderLog() {
+    var rows = active().slice().reverse();
+    $('fblog').innerHTML = rows.length ? rows.map(function (f) {
+      var p = +f.pct_diff;
+      return '<tr><td>' + esc(f.area_name) + (f.note ? '<div class="mut">' + esc(f.note) + '</div>' : '') + '</td><td class="n">' + esc(f.forecast_year) + '</td><td class="n">' + fmt(+f.forecast_rate, 'rate') + '</td><td class="n">' + (p ? (p > 0 ? '+' : '') + p + '%' : 'about right') + '</td><td>' + esc(f.confidence) + '</td><td>' + esc(f.submitted_by) + '</td><td><button type="button" class="link" data-del="' + esc(f.feedback_id) + '">withdraw</button></td></tr>';
+    }).join('') : '<tr><td colspan="7" class="mut">No feedback yet.</td></tr>';
+    $('download').hidden = DATA.server || !unsent.length;
+  }
+  function refresh() { renderLog(); drawChart(selected()); }
+
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); saved = j.feedback; }); }, function () { throw new Error('Could not reach the server. Is serve.py still running?'); });
+  }
+
+  function formValues() {
+    var u = U.filter(function (x) { return x.id === $('fb-area').value; })[0], i = years.indexOf(+$('fb-year').value);
+    var dir = +$('fb-dir').value, size = dir ? parseFloat($('fb-pct').value) : 0;
+    return { u: u, i: i, dir: dir, size: size, rate: u.v.rate[i], pct: dir * size };
+  }
+  function preview() {
+    var f = formValues();
+    $('fb-pctfield').hidden = !f.dir;
+    $('fb-submit').disabled = f.rate == null;
+    if (f.rate == null) $('fb-preview').textContent = 'The model has no forecast for this area.';
+    else if (f.dir && !(f.size >= 0.1 && f.size <= 100)) $('fb-preview').textContent = 'Forecast for ' + years[f.i] + ': ' + fmt(f.rate, 'rate') + '. Enter how far off it was.';
+    else if (!f.dir) $('fb-preview').textContent = 'Forecast for ' + years[f.i] + ': ' + fmt(f.rate, 'rate') + '. You are saying that was about right.';
+    else $('fb-preview').innerHTML = 'Forecast for ' + years[f.i] + ': <b>' + fmt(f.rate, 'rate') + '</b>. You are saying reality was about <b>' + fmt(f.rate * (1 + f.pct / 100), 'rate') + '</b>.';
+  }
+  function syncForm() {
+    var u = selected();
+    $('fb-arealabel').textContent = state.level === 'tract' ? 'Census tract' : 'County';
+    $('fb-area').value = u.id;
+    if (state.y >= FF) $('fb-year').value = years[state.y];
+    toast(''); preview();
+  }
+  function fillAreas() {
+    $('fb-area').innerHTML = U.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + '</option>'; }).join('');
+  }
+
+  $('fbform').addEventListener('input', function (e) { if (e.target.id !== 'fb-area') preview(); });
+  $('fb-area').addEventListener('change', function (e) { U.forEach(function (u, k) { if (u.id === e.target.value) state.sel[state.level] = k; }); preview(); render(); });
+  $('fbform').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = formValues();
+    if (f.dir && !(f.size >= 0.1 && f.size <= 100)) { toast('Enter a difference between 0.1% and 100%.', true); return; }
+    var body = { model_run: DATA.run, geo_level: state.level, geo_id: f.u.id, forecast_year: years[f.i], pct_diff: f.pct, confidence: $('fb-conf').value, basis: $('fb-basis').value, note: $('fb-note').value.trim(), submitted_by: $('fb-by').value.trim() };
+    var done = function (msg) { $('fb-note').value = ''; $('fb-pct').value = ''; preview(); refresh(); toast(msg); };
+    try { localStorage.setItem('ftb-name', body.submitted_by); } catch (e) {}
+    if (DATA.server) {
+      $('fb-submit').disabled = true;
+      post('/api/feedback', body).then(function () { done('Saved to feedback/feedback.csv.'); }, function (e) { toast(e.message, true); }).then(function () { $('fb-submit').disabled = false; });
+      return;
+    }
+    // same columns as the server writes, so a downloaded file can go straight into the feedback folder
+    var safe = function (s) { return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };
+    body.feedback_id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    body.submitted_at = new Date().toISOString().slice(0, 19);
+    body.note = safe(body.note); body.submitted_by = safe(body.submitted_by);
+    body.area_name = f.u.name; body.forecast_rate = f.rate.toFixed(5); body.implied_rate = (f.rate * (1 + f.pct / 100)).toFixed(5); body.status = 'Submitted';
+    unsent.push(body);
+    done(keep() ? 'Kept in this browser. Download the file to make it permanent.' : 'This browser cannot store it. Download the file now.');
+  });
+  $('fblog').addEventListener('click', function (e) {
+    var id = e.target.getAttribute('data-del'); if (!id || !confirm('Withdraw this entry?')) return;
+    if (DATA.server) { post('/api/withdraw', { feedback_id: id }).then(refresh, function (err) { toast(err.message, true); }); return; }
+    var hit = allFeedback().filter(function (f) { return f.feedback_id === id; })[0], copy = JSON.parse(JSON.stringify(hit));
+    copy.status = 'Withdrawn';
+    unsent = unsent.filter(function (f) { return f.feedback_id !== id; }).concat(copy);
+    saved = saved.filter(function (f) { return f.feedback_id !== id; });
+    keep(); refresh();
+  });
+  $('download').addEventListener('click', function () {
+    var cell = function (v) { v = String(v == null ? '' : v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var text = [DATA.columns.join(',')].concat(unsent.map(function (f) { return DATA.columns.map(function (c) { return cell(f[c]); }).join(','); })).join('\r\n') + '\r\n';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+    a.download = 'feedback-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.csv';
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  // ---------- wiring ----------
+  $('county').innerHTML = '<option value="-1">All ten counties</option>' + GEO.counties.map(function (c, i) { return '<option value="' + i + '">' + c.n + '</option>'; }).join('');
+  $('year').min = 0; $('year').max = N - 1; $('year').value = state.y;
+  $('fb-year').innerHTML = years.slice(FF).map(function (y) { return '<option>' + y + '</option>'; }).join('');
+  $('fb-conf').innerHTML = DATA.confidence.map(function (c) { return '<option' + (c === 'Medium' ? ' selected' : '') + '>' + c + '</option>'; }).join('');
+  $('fb-basis').innerHTML = DATA.basis.map(function (c) { return '<option>' + c + '</option>'; }).join('');
+  try { $('fb-by').value = localStorage.getItem('ftb-name') || ''; } catch (e) {}
+  $('sub').textContent = 'Ten-county Tampa Bay area. Published ' + years[0] + ' to ' + years[LASTA] + ', model forecast ' + years[FF] + ' to ' + years[N - 1] + '.';
+  $('reportlink').hidden = !DATA.server;
+  $('savednote').textContent = DATA.server ? 'Saved to feedback/feedback.csv. The model is not changed automatically.' : 'You opened this page as a file, so new entries stay in this browser until you download them into the feedback folder. Run app/serve.py to save directly.';
+  $('source').textContent = 'Model run ' + DATA.run + '. Published values: Feeding America Map the Meal Gap. Forecasts are model estimates with no uncertainty range, and hold population at ' + years[LASTA] + ' levels. Boundaries: US Census (simplified). For staff use.';
+
+  function setLevel(l) {
+    state.level = l;
+    document.querySelector('input[name=level][value=' + l + ']').checked = true;
+    buildMap(); fillAreas(); syncForm(); renderLog(); setView(); render();
+  }
+  document.querySelectorAll('input[name=level]').forEach(function (r) { r.addEventListener('change', function () { setLevel(r.value); }); });
+  $('county').addEventListener('change', function (e) {
+    state.county = +e.target.value;
+    if (state.county >= 0 && selected().c !== state.county) state.sel[state.level] = worstIn(state.county);
+    syncForm(); setView(); render();
+  });
+  $('metric').addEventListener('change', function (e) { state.metric = e.target.value; render(); });
+  $('year').addEventListener('input', function (e) { state.y = +e.target.value; if (state.y >= FF) { $('fb-year').value = years[state.y]; preview(); } render(); });
+  setLevel(state.level);
+})();
+</script>
+</body>
+</html>
