@@ -1,4 +1,4 @@
-# FTB Demand vs. Supply app in Snowflake: handover and next steps (For Mik Hatel)
+# FTB Demand vs. Supply app in Snowflake: handover and next steps (For Mik Hartel)
 
 As I wrap up my pro bono project, here's a summary of where things stand. I've rebuilt the FTB Demand vs. Supply dashboard as a **Streamlit app in Snowflake**. It has the same numbers as the Snowflake dashboard, plus things the dashboard can't do: an interactive **county map** (bubble size = lbs distributed, color = food insecurity rate), quick date ranges, and more flexible layouts.
 
