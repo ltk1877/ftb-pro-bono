@@ -1,0 +1,1506 @@
+{
+  "spec_version": 2,
+  "spec_revision": 18,
+  "version": 2,
+  "title": "FTB Demand vs. Supply by County",
+  "tabs": [
+    {
+      "tab_id": "demand-supply",
+      "title": "Demand vs. Supply",
+      "tiles": [
+        {
+          "tile_id": "hdr-demand",
+          "title": "Demand",
+          "type": "text",
+          "text": "### Demand \u00b7 Map the Meal Gap (annual snapshot, not affected by the date filter)"
+        },
+        {
+          "tile_id": "kpi-fi-persons",
+          "title": "Food-Insecure Persons",
+          "description": "Total food-insecure persons across the 10-county service area in the latest Map the Meal Gap year (currently 2023). Subtitle is food-insecure persons divided by total population. Annual snapshot; does not change day to day.",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "LABEL",
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "decreasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": false,
+                  "sparklineEnabled": false,
+                  "labelEnabled": true
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-kpi-fi"
+          ]
+        },
+        {
+          "tile_id": "fresh-demand-year",
+          "title": "Demand Year (Map the Meal Gap)",
+          "description": "Latest Map the Meal Gap year loaded in FTB.SILVER.CENSUS_TRACT. All food insecurity figures on this tab use this year.",
+          "type": "chart",
+          "spec": {
+            "mark": {
+              "type": "text",
+              "fontSize": 40,
+              "fontWeight": "bold"
+            },
+            "encoding": {
+              "text": {
+                "field": "DEMAND_YEAR_LABEL",
+                "type": "nominal"
+              }
+            }
+          },
+          "datasources": [
+            "ds-freshness"
+          ]
+        },
+        {
+          "tile_id": "hdr-supply",
+          "title": "Supply",
+          "type": "text",
+          "text": "### Supply \u00b7 NetSuite \u00b7 Lbs, Agencies and Lbs per FI Person use the selected Distribution Date period"
+        },
+        {
+          "tile_id": "kpi-lbs-12mo",
+          "title": "Lbs Distributed",
+          "description": "NetSuite distribution weight within the Distribution Date filter (default: last 90 days). Sparkline is weekly lbs. Clearing the filter shows all synced history. Includes all distributions, including those whose agency has no county match (shown as \"Unassigned\" in the by-county charts), so it reconciles to the county breakdown total.",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": false,
+                  "sparklineEnabled": true,
+                  "labelEnabled": false,
+                  "seriesBucketField": "WEEK",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "WEEKLY_LBS",
+                  "sparklineColorMode": "fixed",
+                  "suffix": " lbs"
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-kpi-lbs-12mo"
+          ]
+        },
+        {
+          "tile_id": "kpi-agencies",
+          "title": "Agencies",
+          "description": "Distinct partner agencies with at least one distribution in the selected date range, summed across counties.",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "AGENCIES",
+                  "labelField": "",
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": false,
+                  "sparklineEnabled": false,
+                  "labelEnabled": false
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-kpi-county-totals"
+          ]
+        },
+        {
+          "tile_id": "kpi-lbs-per-fi",
+          "title": "Lbs per FI Person",
+          "description": "Lbs distributed in the selected date range divided by 2023 food-insecure persons. Scales with the length of the range (90 days gives roughly a quarter of a yearly ratio). A ratio, not unmet need.",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "LBS_PER_FI",
+                  "labelField": "",
+                  "format": "decimal",
+                  "decimals": 1,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": false,
+                  "sparklineEnabled": false,
+                  "labelEnabled": false,
+                  "suffix": " lbs"
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-kpi-county-totals"
+          ]
+        },
+        {
+          "tile_id": "fresh-supply-last-date",
+          "title": "Last Updated",
+          "description": "Latest NetSuite transaction date synced to Snowflake.",
+          "type": "chart",
+          "spec": {
+            "mark": {
+              "type": "text",
+              "fontSize": 40,
+              "fontWeight": "bold"
+            },
+            "encoding": {
+              "text": {
+                "field": "SUPPLY_END_LABEL",
+                "type": "nominal"
+              }
+            }
+          },
+          "datasources": [
+            "ds-freshness"
+          ]
+        },
+        {
+          "tile_id": "fresh-supply-days-since",
+          "title": "Days Since Update",
+          "description": "Days between today and the latest synced NetSuite transaction date. Green up to 3 days, yellow 4-7, red over 7.",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "DAYS_SINCE_LAST",
+                  "labelField": "",
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": false,
+                  "suffix": " days",
+                  "deltaColorMode": "decreasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": false,
+                  "sparklineEnabled": false,
+                  "labelEnabled": false,
+                  "thresholdDirection": "lower-is-better",
+                  "thresholds": [
+                    {
+                      "slot": "good",
+                      "comparator": "lte",
+                      "value": 3,
+                      "color": "green"
+                    },
+                    {
+                      "slot": "warn",
+                      "comparator": "between",
+                      "value": 4,
+                      "value2": 7,
+                      "color": "yellow"
+                    },
+                    {
+                      "slot": "alert",
+                      "comparator": "gt",
+                      "value": 7,
+                      "color": "red"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-freshness"
+          ]
+        },
+        {
+          "tile_id": "bar-fi-persons-by-county",
+          "title": "Food-Insecure Persons by County (Latest MMG Year: 2023)",
+          "description": "Food-insecure persons per county from the latest Map the Meal Gap year (currently 2023), summed from census tracts.",
+          "type": "chart",
+          "spec": {
+            "mark": "bar",
+            "encoding": {
+              "y": {
+                "field": "COUNTY",
+                "type": "nominal",
+                "sort": "-x",
+                "title": null
+              },
+              "x": {
+                "field": "FI_PERSONS",
+                "type": "quantitative",
+                "title": "Food-insecure persons",
+                "axis": null
+              },
+              "tooltip": [
+                {
+                  "field": "COUNTY",
+                  "type": "nominal"
+                },
+                {
+                  "field": "FI_PERSONS",
+                  "type": "quantitative",
+                  "format": ","
+                },
+                {
+                  "field": "POPULATION",
+                  "type": "quantitative",
+                  "format": ","
+                },
+                {
+                  "field": "FI_RATE",
+                  "type": "quantitative",
+                  "format": ".1%"
+                }
+              ],
+              "color": {
+                "field": "FI_PERSONS",
+                "type": "quantitative",
+                "title": "Food-insecure persons",
+                "scale": {
+                  "scheme": "orangered"
+                },
+                "legend": null
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "format": {
+                    "abbreviateNumbers": false
+                  },
+                  "dataLabels": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-county"
+          ]
+        },
+        {
+          "tile_id": "bar-lbs-by-county",
+          "title": "Lbs Distributed by County (Selected Period)",
+          "type": "chart",
+          "spec": {
+            "mark": "bar",
+            "encoding": {
+              "y": {
+                "field": "COUNTY",
+                "type": "nominal",
+                "sort": "-x",
+                "title": null
+              },
+              "x": {
+                "field": "LBS",
+                "type": "quantitative",
+                "title": "Lbs"
+              },
+              "tooltip": [
+                {
+                  "field": "COUNTY",
+                  "type": "nominal"
+                },
+                {
+                  "field": "LBS",
+                  "type": "quantitative",
+                  "format": ",.0f"
+                },
+                {
+                  "field": "AGENCIES",
+                  "type": "quantitative"
+                }
+              ]
+            }
+          },
+          "datasources": [
+            "ds-county"
+          ]
+        },
+        {
+          "tile_id": "bar-fi-rate-by-county",
+          "title": "Food Insecurity (%) by County",
+          "description": "Food-insecure persons as a percentage of total population, latest Map the Meal Gap year (currently 2023).",
+          "type": "chart",
+          "spec": {
+            "transform": [
+              {
+                "calculate": "datum.FI_RATE * 100",
+                "as": "FI_PCT"
+              }
+            ],
+            "mark": "bar",
+            "encoding": {
+              "y": {
+                "field": "COUNTY",
+                "type": "nominal",
+                "sort": "-x",
+                "title": null
+              },
+              "x": {
+                "field": "FI_PCT",
+                "type": "quantitative",
+                "title": "Food insecurity (%)",
+                "axis": {
+                  "format": ".0f",
+                  "labelExpr": "datum.label + '%'"
+                }
+              },
+              "color": {
+                "field": "FI_PCT",
+                "type": "quantitative",
+                "title": "Food insecurity (%)",
+                "scale": {
+                  "scheme": "orangered"
+                },
+                "legend": {
+                  "format": ".0f",
+                  "labelExpr": "datum.label + '%'"
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "COUNTY",
+                  "type": "nominal"
+                },
+                {
+                  "field": "FI_PCT",
+                  "type": "quantitative",
+                  "format": ".1f",
+                  "title": "Food insecurity (%)"
+                },
+                {
+                  "field": "FI_PERSONS",
+                  "type": "quantitative",
+                  "format": ",",
+                  "title": "Food-insecure persons"
+                }
+              ]
+            }
+          },
+          "datasources": [
+            "ds-county"
+          ]
+        },
+        {
+          "tile_id": "bar-lbs-per-fi-by-county",
+          "title": "Lbs per Food-Insecure Person by County (Selected Period)",
+          "description": "Lbs in the selected date range divided by 2023 food-insecure persons. Compare counties within the same range; the value scales with range length. A ratio, not unmet need.",
+          "type": "chart",
+          "spec": {
+            "mark": "bar",
+            "encoding": {
+              "y": {
+                "field": "COUNTY",
+                "type": "nominal",
+                "sort": "-x",
+                "title": null
+              },
+              "x": {
+                "field": "LBS_PER_FI",
+                "type": "quantitative",
+                "title": "Lbs per person"
+              },
+              "tooltip": [
+                {
+                  "field": "COUNTY",
+                  "type": "nominal"
+                },
+                {
+                  "field": "LBS_PER_FI",
+                  "type": "quantitative",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          "datasources": [
+            "ds-county"
+          ]
+        },
+        {
+          "tile_id": "demand-drivers",
+          "title": "Demand Drivers by County",
+          "description": "Population-weighted county averages of tract-level rates from the latest MMG year. Median income is a population-weighted average of tract medians, not a true county median.",
+          "type": "table",
+          "spec": {
+            "columns": [
+              {
+                "field": "COUNTY",
+                "label": "COUNTY"
+              },
+              {
+                "field": "FI_RATE",
+                "label": "FI_RATE",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "POVERTY",
+                "label": "POVERTY",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "UNEMPLOYMENT",
+                "label": "UNEMPLOYMENT",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "DISABILITY",
+                "label": "DISABILITY",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "HOMEOWNERSHIP",
+                "label": "HOMEOWNERSHIP",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "BLACK",
+                "label": "BLACK",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "HISPANIC",
+                "label": "HISPANIC",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "MED_INCOME",
+                "label": "MED_INCOME",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true,
+                    "prefix": "$"
+                  }
+                }
+              },
+              {
+                "field": "FI_PERSONS",
+                "label": "FI_PERSONS",
+                "hidden": true
+              },
+              {
+                "field": "POPULATION",
+                "label": "POPULATION",
+                "hidden": true
+              },
+              {
+                "field": "LBS",
+                "label": "LBS",
+                "hidden": true
+              },
+              {
+                "field": "AGENCIES",
+                "label": "AGENCIES",
+                "hidden": true
+              },
+              {
+                "field": "DIST_ROWS",
+                "label": "DIST_ROWS",
+                "hidden": true
+              },
+              {
+                "field": "LBS_PER_FI",
+                "label": "LBS_PER_FI",
+                "hidden": true
+              }
+            ],
+            "sort": [
+              {
+                "field": "FI_RATE",
+                "direction": "desc"
+              }
+            ]
+          },
+          "datasources": [
+            "ds-county"
+          ]
+        },
+        {
+          "tile_id": "county-detail",
+          "title": "County Demand vs. Supply Detail",
+          "type": "table",
+          "spec": {
+            "columns": [
+              {
+                "field": "COUNTY",
+                "label": "COUNTY"
+              },
+              {
+                "field": "POPULATION",
+                "label": "POPULATION",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "FI_PERSONS",
+                "label": "FI_PERSONS",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "FI_RATE",
+                "label": "FI_RATE",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "LBS",
+                "label": "LBS",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "AGENCIES",
+                "label": "AGENCIES"
+              },
+              {
+                "field": "DIST_ROWS",
+                "label": "DIST_ROWS",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "LBS_PER_FI",
+                "label": "LBS_PER_FI",
+                "format": {
+                  "number": {
+                    "precision": 1,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "POVERTY",
+                "label": "POVERTY",
+                "hidden": true
+              },
+              {
+                "field": "UNEMPLOYMENT",
+                "label": "UNEMPLOYMENT",
+                "hidden": true
+              },
+              {
+                "field": "DISABILITY",
+                "label": "DISABILITY",
+                "hidden": true
+              },
+              {
+                "field": "HOMEOWNERSHIP",
+                "label": "HOMEOWNERSHIP",
+                "hidden": true
+              },
+              {
+                "field": "BLACK",
+                "label": "BLACK",
+                "hidden": true
+              },
+              {
+                "field": "HISPANIC",
+                "label": "HISPANIC",
+                "hidden": true
+              },
+              {
+                "field": "MED_INCOME",
+                "label": "MED_INCOME",
+                "hidden": true
+              }
+            ],
+            "sort": [
+              {
+                "field": "FI_PERSONS",
+                "direction": "desc"
+              }
+            ]
+          },
+          "datasources": [
+            "ds-county"
+          ]
+        }
+      ]
+    },
+    {
+      "tab_id": "daily",
+      "title": "Daily Distribution",
+      "tiles": [
+        {
+          "tile_id": "kpi-latest-lbs",
+          "title": "Lbs Distributed (Latest Day)",
+          "description": "Lbs distributed on the latest synced transaction date. Weekends are always low, and the latest day may still be filling in.",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "LBS",
+                  "labelField": "DAY_LABEL",
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": false,
+                  "sparklineEnabled": false,
+                  "labelEnabled": true,
+                  "suffix": " lbs"
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-latest-day"
+          ]
+        },
+        {
+          "tile_id": "kpi-latest-rows",
+          "title": "Distribution Records (Latest Day)",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "DIST_ROWS",
+                  "labelField": "DAY_LABEL",
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": false,
+                  "sparklineEnabled": false,
+                  "labelEnabled": true
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-latest-day"
+          ]
+        },
+        {
+          "tile_id": "kpi-latest-agencies",
+          "title": "Agencies Served (Latest Day)",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "AGENCIES",
+                  "labelField": "DAY_LABEL",
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": false,
+                  "sparklineEnabled": false,
+                  "labelEnabled": true
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-latest-day"
+          ]
+        },
+        {
+          "tile_id": "daily-trend",
+          "title": "Daily Lbs Distributed with 7-Day Average",
+          "description": "All distributions per transaction date. The 7-day average is computed over full history before the date filter is applied, so the first days in range are not under-averaged.",
+          "type": "chart",
+          "spec": {
+            "encoding": {
+              "x": {
+                "field": "TRANS_DATE",
+                "type": "temporal",
+                "title": null
+              },
+              "y": {
+                "field": "LBS",
+                "type": "quantitative",
+                "title": "Lbs"
+              },
+              "color": {
+                "field": "SERIES",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "domain": [
+                    "Daily lbs",
+                    "7-day average"
+                  ],
+                  "range": [
+                    "#9ecae1",
+                    "#d94801"
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "TRANS_DATE",
+                  "type": "temporal",
+                  "title": "Date"
+                },
+                {
+                  "field": "SERIES",
+                  "type": "nominal",
+                  "title": "Series"
+                },
+                {
+                  "field": "LBS",
+                  "type": "quantitative",
+                  "format": ",.0f",
+                  "title": "Lbs"
+                }
+              ]
+            },
+            "layer": [
+              {
+                "transform": [
+                  {
+                    "filter": "datum.SERIES === 'Daily lbs'"
+                  }
+                ],
+                "mark": "bar"
+              },
+              {
+                "transform": [
+                  {
+                    "filter": "datum.SERIES === '7-day average'"
+                  }
+                ],
+                "mark": {
+                  "type": "line",
+                  "strokeWidth": 2.5
+                }
+              }
+            ]
+          },
+          "datasources": [
+            "ds-daily-trend"
+          ]
+        },
+        {
+          "tile_id": "weekday-pattern",
+          "title": "Average Lbs by Day of Week",
+          "description": "Average daily lbs per weekday within the selected date range.",
+          "type": "chart",
+          "spec": {
+            "mark": "bar",
+            "encoding": {
+              "x": {
+                "field": "DOW",
+                "type": "ordinal",
+                "title": null,
+                "sort": [
+                  "Mon",
+                  "Tue",
+                  "Wed",
+                  "Thu",
+                  "Fri",
+                  "Sat",
+                  "Sun"
+                ]
+              },
+              "y": {
+                "field": "AVG_LBS",
+                "type": "quantitative",
+                "title": "Avg lbs per day"
+              },
+              "tooltip": [
+                {
+                  "field": "DOW",
+                  "type": "ordinal"
+                },
+                {
+                  "field": "AVG_LBS",
+                  "type": "quantitative",
+                  "format": ",.0f"
+                },
+                {
+                  "field": "AVG_ROWS",
+                  "type": "quantitative",
+                  "format": ",.0f",
+                  "title": "Avg records"
+                }
+              ]
+            }
+          },
+          "datasources": [
+            "ds-weekday"
+          ]
+        },
+        {
+          "tile_id": "county-week-heatmap",
+          "title": "Weekly Lbs by County",
+          "description": "Lbs per county per week (weeks start Monday) within the selected date range. The first and last weeks may be partial.",
+          "type": "chart",
+          "spec": {
+            "mark": "rect",
+            "encoding": {
+              "x": {
+                "field": "WEEK",
+                "type": "ordinal",
+                "title": "Week starting",
+                "axis": {
+                  "labelAngle": -45
+                }
+              },
+              "y": {
+                "field": "COUNTY",
+                "type": "nominal",
+                "title": null,
+                "axis": {
+                  "labelLimit": 0
+                }
+              },
+              "color": {
+                "field": "LBS",
+                "type": "quantitative",
+                "title": "Lbs",
+                "scale": {
+                  "scheme": "redblue",
+                  "reverse": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "WEEK",
+                  "type": "ordinal"
+                },
+                {
+                  "field": "COUNTY",
+                  "type": "nominal"
+                },
+                {
+                  "field": "LBS",
+                  "type": "quantitative",
+                  "format": ",.0f"
+                }
+              ]
+            }
+          },
+          "datasources": [
+            "ds-county-week"
+          ]
+        },
+        {
+          "tile_id": "monthly-coverage",
+          "title": "Data Coverage: Records per Month (Last 12 Months)",
+          "description": "Distribution records per month for the 12 months ending with the latest synced month, ignoring the date filter. Missing or near-zero months are sync gaps, not real drops in distribution.",
+          "type": "chart",
+          "spec": {
+            "mark": "bar",
+            "encoding": {
+              "x": {
+                "field": "MONTH",
+                "type": "temporal",
+                "timeUnit": "yearmonth",
+                "title": "Month",
+                "axis": {
+                  "format": "%b %Y",
+                  "tickCount": {
+                    "interval": "month",
+                    "step": 1
+                  },
+                  "labelAngle": -45
+                }
+              },
+              "y": {
+                "field": "DIST_ROWS",
+                "type": "quantitative",
+                "title": "Records"
+              },
+              "tooltip": [
+                {
+                  "field": "MONTH",
+                  "type": "temporal",
+                  "timeUnit": "yearmonth",
+                  "title": "Month",
+                  "format": "%b %Y"
+                },
+                {
+                  "field": "DAYS",
+                  "type": "quantitative",
+                  "title": "Days with data"
+                },
+                {
+                  "field": "DIST_ROWS",
+                  "type": "quantitative",
+                  "format": ","
+                },
+                {
+                  "field": "LBS",
+                  "type": "quantitative",
+                  "format": ",.0f"
+                }
+              ]
+            }
+          },
+          "datasources": [
+            "ds-monthly-coverage"
+          ]
+        }
+      ]
+    }
+  ],
+  "filters": {
+    "TRANS_DATE": {
+      "label": "Distribution Date (supply)",
+      "mode": "range",
+      "valueType": "DATE",
+      "default_values": [
+        "90d"
+      ]
+    }
+  },
+  "layout": {
+    "demand-supply": {
+      "meta": {
+        "default": true
+      },
+      "positions": {
+        "hdr-demand": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 1
+        },
+        "kpi-fi-persons": {
+          "x": 0,
+          "y": 1,
+          "w": 6,
+          "h": 2
+        },
+        "fresh-demand-year": {
+          "x": 6,
+          "y": 1,
+          "w": 6,
+          "h": 2
+        },
+        "hdr-supply": {
+          "x": 0,
+          "y": 3,
+          "w": 12,
+          "h": 1
+        },
+        "kpi-lbs-12mo": {
+          "x": 0,
+          "y": 4,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-agencies": {
+          "x": 3,
+          "y": 4,
+          "w": 2,
+          "h": 2
+        },
+        "kpi-lbs-per-fi": {
+          "x": 5,
+          "y": 4,
+          "w": 2,
+          "h": 2
+        },
+        "fresh-supply-last-date": {
+          "x": 7,
+          "y": 4,
+          "w": 3,
+          "h": 2
+        },
+        "fresh-supply-days-since": {
+          "x": 10,
+          "y": 4,
+          "w": 2,
+          "h": 2
+        },
+        "bar-fi-persons-by-county": {
+          "x": 0,
+          "y": 6,
+          "w": 6,
+          "h": 6
+        },
+        "bar-lbs-by-county": {
+          "x": 0,
+          "y": 12,
+          "w": 6,
+          "h": 6
+        },
+        "bar-fi-rate-by-county": {
+          "x": 6,
+          "y": 6,
+          "w": 6,
+          "h": 6
+        },
+        "bar-lbs-per-fi-by-county": {
+          "x": 6,
+          "y": 12,
+          "w": 6,
+          "h": 6
+        },
+        "demand-drivers": {
+          "x": 0,
+          "y": 18,
+          "w": 12,
+          "h": 4
+        },
+        "county-detail": {
+          "x": 0,
+          "y": 22,
+          "w": 12,
+          "h": 4
+        }
+      }
+    },
+    "daily": {
+      "positions": {
+        "kpi-latest-lbs": {
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 2
+        },
+        "kpi-latest-rows": {
+          "x": 4,
+          "y": 0,
+          "w": 4,
+          "h": 2
+        },
+        "kpi-latest-agencies": {
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 2
+        },
+        "daily-trend": {
+          "x": 0,
+          "y": 2,
+          "w": 12,
+          "h": 5
+        },
+        "weekday-pattern": {
+          "x": 0,
+          "y": 14,
+          "w": 12,
+          "h": 4
+        },
+        "county-week-heatmap": {
+          "x": 0,
+          "y": 7,
+          "w": 12,
+          "h": 7
+        },
+        "monthly-coverage": {
+          "x": 0,
+          "y": 18,
+          "w": 12,
+          "h": 4
+        }
+      }
+    }
+  },
+  "datasources": {
+    "ds-county": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "COUNTY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FI_RATE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "FI_PERSONS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "POPULATION",
+          "type": "NUMBER"
+        },
+        {
+          "name": "LBS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "AGENCIES",
+          "type": "NUMBER"
+        },
+        {
+          "name": "DIST_ROWS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "LBS_PER_FI",
+          "type": "NUMBER"
+        },
+        {
+          "name": "POVERTY",
+          "type": "FLOAT"
+        },
+        {
+          "name": "UNEMPLOYMENT",
+          "type": "FLOAT"
+        },
+        {
+          "name": "DISABILITY",
+          "type": "FLOAT"
+        },
+        {
+          "name": "HOMEOWNERSHIP",
+          "type": "FLOAT"
+        },
+        {
+          "name": "BLACK",
+          "type": "FLOAT"
+        },
+        {
+          "name": "HISPANIC",
+          "type": "FLOAT"
+        },
+        {
+          "name": "MED_INCOME",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH demand AS (\n    SELECT\n        INITCAP(TRIM(REGEXP_REPLACE(county, '\\\\s+County$', '', 1, 1, 'i'))) AS COUNTY,\n        MAX(year) AS DEMAND_YEAR,\n        SUM(total_population) AS POPULATION,\n        SUM(food_insecure_persons) AS FI_PERSONS,\n        SUM(food_insecure_persons) / NULLIF(SUM(total_population), 0) AS FI_RATE,\n        SUM(poverty_rate * total_population) / NULLIF(SUM(IFF(poverty_rate IS NULL, 0, total_population)), 0) AS POVERTY,\n        SUM(unemployment_rate * total_population) / NULLIF(SUM(IFF(unemployment_rate IS NULL, 0, total_population)), 0) AS UNEMPLOYMENT,\n        SUM(disability_rate * total_population) / NULLIF(SUM(IFF(disability_rate IS NULL, 0, total_population)), 0) AS DISABILITY,\n        SUM(homeownership_rate * total_population) / NULLIF(SUM(IFF(homeownership_rate IS NULL, 0, total_population)), 0) AS HOMEOWNERSHIP,\n        SUM(black_rate * total_population) / NULLIF(SUM(IFF(black_rate IS NULL, 0, total_population)), 0) AS BLACK,\n        SUM(hispanic_rate * total_population) / NULLIF(SUM(IFF(hispanic_rate IS NULL, 0, total_population)), 0) AS HISPANIC,\n        SUM(median_income * total_population) / NULLIF(SUM(IFF(median_income IS NULL, 0, total_population)), 0) AS MED_INCOME\n    FROM FTB.SILVER.CENSUS_TRACT\n    WHERE\n        food_bank = 'Feeding Tampa Bay'\n        AND county IS NOT NULL\n        AND year = (SELECT MAX(year) FROM FTB.SILVER.CENSUS_TRACT WHERE food_bank = 'Feeding Tampa Bay')\n    GROUP BY\n        1\n),\nbounds AS (\n    SELECT\n        MAX(custrecord_fds_trans_date)::DATE AS MAX_DT\n    FROM STITCH.SNOWFLAKE_NS_INT.CUSTOMRECORD_FOOD_DISTRIBUTION_SUMMARY\n),\nsupply AS (\n    SELECT\n        COALESCE(INITCAP(TRIM(REGEXP_REPLACE(cn.name, '\\\\s+County$', '', 1, 1, 'i'))), 'Unassigned') AS COUNTY,\n        SUM(f.custrecord_fds_total_weight) AS LBS,\n        COUNT(*) AS DIST_ROWS,\n        COUNT(DISTINCT f.custrecord_fds_agency) AS AGENCIES\n    FROM STITCH.SNOWFLAKE_NS_INT.CUSTOMRECORD_FOOD_DISTRIBUTION_SUMMARY f\n    LEFT JOIN STITCH.SNOWFLAKE_NS_INT.CUSTOMER c\n        ON c.id = f.custrecord_fds_agency\n    LEFT JOIN STITCH.SNOWFLAKE_NS_INT.CUSTOMLIST_FB_MHI_UNC_COUNTY cn\n        ON cn.id = c.custentity_fb_mhi_unc_county\n    WHERE\n        {{ filter('TRANS_DATE', 'f.custrecord_fds_trans_date::DATE') }}\n    GROUP BY\n        1\n),\ncounty AS (\n    SELECT\n        COALESCE(d.COUNTY, s.COUNTY) AS COUNTY,\n        d.DEMAND_YEAR, d.POPULATION, d.FI_PERSONS, d.FI_RATE,\n        d.POVERTY, d.UNEMPLOYMENT, d.DISABILITY, d.HOMEOWNERSHIP, d.BLACK, d.HISPANIC, d.MED_INCOME,\n        s.LBS, s.DIST_ROWS, s.AGENCIES,\n        s.LBS / NULLIF(d.FI_PERSONS, 0) AS LBS_PER_FI\n    FROM demand d\n    FULL OUTER JOIN supply s\n        ON s.COUNTY = d.COUNTY\n)\nSELECT\n    COUNTY,\n    FI_RATE,\n    FI_PERSONS,\n    POPULATION,\n    ROUND(LBS) AS LBS,\n    AGENCIES,\n    DIST_ROWS,\n    LBS_PER_FI,\n    POVERTY,\n    UNEMPLOYMENT,\n    DISABILITY,\n    HOMEOWNERSHIP,\n    BLACK,\n    HISPANIC,\n    ROUND(MED_INCOME) AS MED_INCOME\nFROM county\nORDER BY\n    FI_PERSONS DESC NULLS LAST",
+      "filter_bindings": [
+        {
+          "filter_id": "TRANS_DATE"
+        }
+      ]
+    },
+    "ds-kpi-fi": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "LABEL",
+          "type": "VARCHAR"
+        }
+      ],
+      "sql": "WITH latest AS (\n    SELECT\n        SUM(food_insecure_persons) AS FI,\n        SUM(total_population) AS POP\n    FROM FTB.SILVER.CENSUS_TRACT\n    WHERE\n        food_bank = 'Feeding Tampa Bay'\n        AND year = (SELECT MAX(year) FROM FTB.SILVER.CENSUS_TRACT WHERE food_bank = 'Feeding Tampa Bay')\n)\nSELECT\n    FI AS CURRENT_VALUE,\n    TO_CHAR(ROUND(100 * FI / NULLIF(POP, 0), 1), 'FM990.0') || '% insecurity rate' AS LABEL\nFROM latest"
+    },
+    "ds-kpi-lbs-12mo": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "WEEK",
+          "type": "DATE"
+        },
+        {
+          "name": "WEEKLY_LBS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH bounds AS (\n    SELECT\n        MAX(custrecord_fds_trans_date)::DATE AS MAX_DT\n    FROM STITCH.SNOWFLAKE_NS_INT.CUSTOMRECORD_FOOD_DISTRIBUTION_SUMMARY\n),\nweekly AS (\n    SELECT\n        DATE_TRUNC('week', f.custrecord_fds_trans_date)::DATE AS WEEK,\n        SUM(f.custrecord_fds_total_weight) AS WEEKLY_LBS\n    FROM STITCH.SNOWFLAKE_NS_INT.CUSTOMRECORD_FOOD_DISTRIBUTION_SUMMARY f\n    WHERE\n        {{ filter('TRANS_DATE', 'f.custrecord_fds_trans_date::DATE') }}\n    GROUP BY\n        1\n)\nSELECT\n    WEEK,\n    WEEKLY_LBS,\n    SUM(WEEKLY_LBS) OVER () AS CURRENT_VALUE\nFROM weekly\nORDER BY\n    WEEK",
+      "filter_bindings": [
+        {
+          "filter_id": "TRANS_DATE"
+        }
+      ]
+    },
+    "ds-kpi-county-totals": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "AGENCIES",
+          "type": "NUMBER"
+        },
+        {
+          "name": "LBS_PER_FI",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH demand AS (\n    SELECT\n        INITCAP(TRIM(REGEXP_REPLACE(county, '\\\\s+County$', '', 1, 1, 'i'))) AS COUNTY,\n        MAX(year) AS DEMAND_YEAR,\n        SUM(total_population) AS POPULATION,\n        SUM(food_insecure_persons) AS FI_PERSONS,\n        SUM(food_insecure_persons) / NULLIF(SUM(total_population), 0) AS FI_RATE,\n        SUM(poverty_rate * total_population) / NULLIF(SUM(IFF(poverty_rate IS NULL, 0, total_population)), 0) AS POVERTY,\n        SUM(unemployment_rate * total_population) / NULLIF(SUM(IFF(unemployment_rate IS NULL, 0, total_population)), 0) AS UNEMPLOYMENT,\n        SUM(disability_rate * total_population) / NULLIF(SUM(IFF(disability_rate IS NULL, 0, total_population)), 0) AS DISABILITY,\n        SUM(homeownership_rate * total_population) / NULLIF(SUM(IFF(homeownership_rate IS NULL, 0, total_population)), 0) AS HOMEOWNERSHIP,\n        SUM(black_rate * total_population) / NULLIF(SUM(IFF(black_rate IS NULL, 0, total_population)), 0) AS BLACK,\n        SUM(hispanic_rate * total_population) / NULLIF(SUM(IFF(hispanic_rate IS NULL, 0, total_population)), 0) AS HISPANIC,\n        SUM(median_income * total_population) / NULLIF(SUM(IFF(median_income IS NULL, 0, total_population)), 0) AS MED_INCOME\n    FROM FTB.SILVER.CENSUS_TRACT\n    WHERE\n        food_bank = 'Feeding Tampa Bay'\n        AND county IS NOT NULL\n        AND year = (SELECT MAX(year) FROM FTB.SILVER.CENSUS_TRACT WHERE food_bank = 'Feeding Tampa Bay')\n    GROUP BY\n        1\n),\nbounds AS (\n    SELECT\n        MAX(custrecord_fds_trans_date)::DATE AS MAX_DT\n    FROM STITCH.SNOWFLAKE_NS_INT.CUSTOMRECORD_FOOD_DISTRIBUTION_SUMMARY\n),\nsupply AS (\n    SELECT\n        INITCAP(TRIM(REGEXP_REPLACE(cn.name, '\\\\s+County$', '', 1, 1, 'i'))) AS COUNTY,\n        SUM(f.custrecord_fds_total_weight) AS LBS,\n        COUNT(*) AS DIST_ROWS,\n        COUNT(DISTINCT c.id) AS AGENCIES\n    FROM STITCH.SNOWFLAKE_NS_INT.CUSTOMRECORD_FOOD_DISTRIBUTION_SUMMARY f\n    JOIN STITCH.SNOWFLAKE_NS_INT.CUSTOMER c\n        ON c.id = f.custrecord_fds_agency\n    JOIN STITCH.SNOWFLAKE_NS_INT.CUSTOMLIST_FB_MHI_UNC_COUNTY cn\n        ON cn.id = c.custentity_fb_mhi_unc_county\n    WHERE\n        {{ filter('TRANS_DATE', 'f.custrecord_fds_trans_date::DATE') }}\n    GROUP BY\n        1\n),\ncounty AS (\n    SELECT\n        COALESCE(d.COUNTY, s.COUNTY) AS COUNTY,\n        d.DEMAND_YEAR, d.POPULATION, d.FI_PERSONS, d.FI_RATE,\n        d.POVERTY, d.UNEMPLOYMENT, d.DISABILITY, d.HOMEOWNERSHIP, d.BLACK, d.HISPANIC, d.MED_INCOME,\n        s.LBS, s.DIST_ROWS, s.AGENCIES,\n        s.LBS / NULLIF(d.FI_PERSONS, 0) AS LBS_PER_FI\n    FROM demand d\n    FULL OUTER JOIN supply s\n        ON s.COUNTY = d.COUNTY\n)\nSELECT\n    SUM(AGENCIES) AS AGENCIES,\n    SUM(LBS) / NULLIF(SUM(FI_PERSONS), 0) AS LBS_PER_FI\nFROM county",
+      "filter_bindings": [
+        {
+          "filter_id": "TRANS_DATE"
+        }
+      ]
+    },
+    "ds-freshness": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DEMAND_YEAR",
+          "type": "NUMBER"
+        },
+        {
+          "name": "SUPPLY_START",
+          "type": "DATE"
+        },
+        {
+          "name": "SUPPLY_END",
+          "type": "DATE"
+        },
+        {
+          "name": "DAYS_SINCE_LAST",
+          "type": "NUMBER"
+        },
+        {
+          "name": "DEMAND_YEAR_LABEL",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "SUPPLY_END_LABEL",
+          "type": "VARCHAR"
+        }
+      ],
+      "sql": "WITH bounds AS (\n    SELECT\n        MAX(custrecord_fds_trans_date)::DATE AS MAX_DT\n    FROM STITCH.SNOWFLAKE_NS_INT.CUSTOMRECORD_FOOD_DISTRIBUTION_SUMMARY\n)\nSELECT\n    (SELECT MAX(year) FROM FTB.SILVER.CENSUS_TRACT WHERE food_bank = 'Feeding Tampa Bay') AS DEMAND_YEAR,\n    DATEADD(month, -12, MAX_DT) AS SUPPLY_START,\n    MAX_DT AS SUPPLY_END,\n    DATEDIFF('day', MAX_DT, CURRENT_DATE) AS DAYS_SINCE_LAST,\n    (SELECT MAX(year) FROM FTB.SILVER.CENSUS_TRACT WHERE food_bank = 'Feeding Tampa Bay')::VARCHAR AS DEMAND_YEAR_LABEL,\n    TO_CHAR(MAX_DT, 'YYYY-MM-DD') AS SUPPLY_END_LABEL\nFROM bounds"
+    },
+    "ds-latest-day": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "LBS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "LBS_PREV",
+          "type": "NUMBER"
+        },
+        {
+          "name": "DIST_ROWS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "ROWS_PREV",
+          "type": "NUMBER"
+        },
+        {
+          "name": "AGENCIES",
+          "type": "NUMBER"
+        },
+        {
+          "name": "AGENCIES_PREV",
+          "type": "NUMBER"
+        },
+        {
+          "name": "DAY_LABEL",
+          "type": "VARCHAR"
+        }
+      ],
+      "sql": "WITH daily AS (\n    SELECT\n        custrecord_fds_trans_date::DATE AS TRANS_DATE,\n        SUM(custrecord_fds_total_weight) AS LBS,\n        COUNT(*) AS DIST_ROWS,\n        COUNT(DISTINCT custrecord_fds_agency) AS AGENCIES\n    FROM STITCH.SNOWFLAKE_NS_INT.CUSTOMRECORD_FOOD_DISTRIBUTION_SUMMARY\n    GROUP BY\n        1\n),\nlatest AS (\n    SELECT MAX(TRANS_DATE) AS D FROM daily\n)\nSELECT\n    cur.LBS AS LBS,\n    prv.LBS AS LBS_PREV,\n    cur.DIST_ROWS AS DIST_ROWS,\n    prv.DIST_ROWS AS ROWS_PREV,\n    cur.AGENCIES AS AGENCIES,\n    prv.AGENCIES AS AGENCIES_PREV,\n    DAYNAME(l.D) || ' ' || TO_CHAR(l.D, 'YYYY-MM-DD') AS DAY_LABEL\nFROM latest l\nLEFT JOIN daily cur\n    ON cur.TRANS_DATE = l.D\nLEFT JOIN daily prv\n    ON prv.TRANS_DATE = DATEADD(day, -7, l.D)"
+    },
+    "ds-daily-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "TRANS_DATE",
+          "type": "DATE"
+        },
+        {
+          "name": "SERIES",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "LBS",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH daily AS (\n    SELECT\n        custrecord_fds_trans_date::DATE AS TRANS_DATE,\n        SUM(custrecord_fds_total_weight) AS LBS,\n        COUNT(*) AS DIST_ROWS,\n        COUNT(DISTINCT custrecord_fds_agency) AS AGENCIES\n    FROM STITCH.SNOWFLAKE_NS_INT.CUSTOMRECORD_FOOD_DISTRIBUTION_SUMMARY\n    GROUP BY\n        1\n),\ncal AS (\n    SELECT\n        d.TRANS_DATE,\n        d.LBS,\n        AVG(d.LBS) OVER (ORDER BY d.TRANS_DATE ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS LBS_7D\n    FROM daily d\n),\nfiltered AS (\n    SELECT\n        *\n    FROM cal\n    WHERE\n        {{ filter('TRANS_DATE') }}\n)\nSELECT TRANS_DATE, 'Daily lbs' AS SERIES, LBS::FLOAT AS LBS FROM filtered\nUNION ALL\nSELECT TRANS_DATE, '7-day average', LBS_7D::FLOAT FROM filtered\nORDER BY\n    TRANS_DATE",
+      "filter_bindings": [
+        {
+          "filter_id": "TRANS_DATE"
+        }
+      ]
+    },
+    "ds-weekday": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DOW",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "DOW_NUM",
+          "type": "NUMBER"
+        },
+        {
+          "name": "AVG_LBS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "AVG_ROWS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH daily AS (\n    SELECT\n        custrecord_fds_trans_date::DATE AS TRANS_DATE,\n        SUM(custrecord_fds_total_weight) AS LBS,\n        COUNT(*) AS DIST_ROWS,\n        COUNT(DISTINCT custrecord_fds_agency) AS AGENCIES\n    FROM STITCH.SNOWFLAKE_NS_INT.CUSTOMRECORD_FOOD_DISTRIBUTION_SUMMARY\n    GROUP BY\n        1\n)\nSELECT\n    DAYNAME(TRANS_DATE) AS DOW,\n    DAYOFWEEKISO(TRANS_DATE) AS DOW_NUM,\n    AVG(LBS) AS AVG_LBS,\n    AVG(DIST_ROWS) AS AVG_ROWS\nFROM daily\nWHERE\n    {{ filter('TRANS_DATE') }}\nGROUP BY\n    1,\n    2\nORDER BY\n    DOW_NUM",
+      "filter_bindings": [
+        {
+          "filter_id": "TRANS_DATE"
+        }
+      ]
+    },
+    "ds-county-week": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "WEEK",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "COUNTY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "LBS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH base AS (\n    SELECT\n        f.custrecord_fds_trans_date::DATE AS TRANS_DATE,\n        f.custrecord_fds_total_weight AS LBS,\n        COALESCE(INITCAP(TRIM(REGEXP_REPLACE(cn.name, '\\\\s+County$', '', 1, 1, 'i'))), 'Unassigned') AS COUNTY\n    FROM STITCH.SNOWFLAKE_NS_INT.CUSTOMRECORD_FOOD_DISTRIBUTION_SUMMARY f\n    LEFT JOIN STITCH.SNOWFLAKE_NS_INT.CUSTOMER c\n        ON c.id = f.custrecord_fds_agency\n    LEFT JOIN STITCH.SNOWFLAKE_NS_INT.CUSTOMLIST_FB_MHI_UNC_COUNTY cn\n        ON cn.id = c.custentity_fb_mhi_unc_county\n)\nSELECT\n    TO_CHAR(DATE_TRUNC('week', TRANS_DATE), 'YYYY-MM-DD') AS WEEK,\n    COUNTY,\n    SUM(LBS) AS LBS\nFROM base\nWHERE\n    {{ filter('TRANS_DATE') }}\nGROUP BY\n    1,\n    2",
+      "filter_bindings": [
+        {
+          "filter_id": "TRANS_DATE"
+        }
+      ]
+    },
+    "ds-monthly-coverage": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "MONTH",
+          "type": "DATE"
+        },
+        {
+          "name": "DAYS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "DIST_ROWS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "LBS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    DATE_TRUNC('month', custrecord_fds_trans_date)::DATE AS MONTH,\n    COUNT(DISTINCT custrecord_fds_trans_date::DATE) AS DAYS,\n    COUNT(*) AS DIST_ROWS,\n    ROUND(SUM(custrecord_fds_total_weight)) AS LBS\nFROM STITCH.SNOWFLAKE_NS_INT.CUSTOMRECORD_FOOD_DISTRIBUTION_SUMMARY\nWHERE\n    custrecord_fds_trans_date >= DATEADD(month, -11, (SELECT DATE_TRUNC('month', MAX(custrecord_fds_trans_date)) FROM STITCH.SNOWFLAKE_NS_INT.CUSTOMRECORD_FOOD_DISTRIBUTION_SUMMARY))\nGROUP BY\n    1\nORDER BY\n    1"
+    }
+  },
+  "siArtifactId": "6df49f69-5b31-4032-8933-69463cc3868d",
+  "siArtifactIdempotencyKey": "c70a357e-c2be-433a-84a2-680fe3c13c60"
+}

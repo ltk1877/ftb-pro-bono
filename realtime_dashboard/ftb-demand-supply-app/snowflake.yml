@@ -1,0 +1,30 @@
+# created-by: streamlit-in-workspaces; skill-version=1.0.0
+definition_version: 2
+entities:
+  prod:
+    type: streamlit
+    meta:
+      use_mixins:
+        - streamlit_shared
+    identifier:
+      name: FTB_DEMAND_SUPPLY
+      database: DTDEV
+      schema: APPS
+mixins:
+  streamlit_shared:
+    artifacts:
+      - pyproject.toml
+      - streamlit_app.py
+      - queries.py
+      - .streamlit/config.toml
+    title: Demand vs. Supply by County
+    query_warehouse: DEV01_TESTING
+    compute_pool: SYSTEM_COMPUTE_POOL_CPU
+    grants:
+      - privilege: USAGE
+        user: MIKSNOWFLAKE
+        with_grant_option: true
+      - privilege: USAGE
+        role: SYSADMIN
+        with_grant_option: true
+    main_file: streamlit_app.py
