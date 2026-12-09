@@ -24,7 +24,7 @@ As I wrap up my pro bono project, here's a summary of where things stand. I've r
 
 **Your access:** I've given your user (`MIKSNOWFLAKE`) access to open the app, its database and its schema, with the right to share it with others. Your `ACCOUNTADMIN` role also sits above `SYSADMIN`, which owns the app, so you have full control to manage, edit and redeploy it.
 
-**If my account is deleted:** the app keeps working, because it's owned by the `SYSADMIN` role, not my user. The one thing tied to my account is the **source code**, which is in my personal Workspace (folder `ftb-demand-supply-app/`). Before my account is removed, I'll copy it, along with the Snowflake dashboard file `powerbi/ftb_demand_supply.dash` and the guides, to a shared Git repository https://github.com/ltk1877/ftb-pro-bono/tree/cycle3/real-time-dashboard/realtime_dashboard. You'll need it to change or redeploy the app later.
+**If my account is deleted:** the app keeps working, because it's owned by the `SYSADMIN` role, not my user. The one thing tied to my account is the **source code**, which is in my personal Workspace (folder `ftb-demand-supply-app/`). Before my account is removed, I'll copy it, along with the Snowflake dashboard file `powerbi/ftb_demand_supply.dash` and the guides, to a shared Git repository https://github.com/ltk1877/ftb-pro-bono/tree/main/realtime_dashboard. You'll need it to change or redeploy the app later.
 
 ### 3. How to give other people access
 
